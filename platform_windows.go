@@ -36,6 +36,18 @@ var (
 	procShellExecuteW       = modShell32.NewProc("ShellExecuteW")
 )
 
+var procGetUserDefaultUILanguage = modKernel32.NewProc("GetUserDefaultUILanguage")
+
+// systemLang returns the Windows display language: Turkish or, for all others, English.
+func systemLang() string {
+	const langTurkish = 0x1f // primary language ID
+	id, _, _ := procGetUserDefaultUILanguage.Call()
+	if id&0x3ff == langTurkish {
+		return LangTR
+	}
+	return LangEN
+}
+
 type processEntry32W struct {
 	Size            uint32
 	Usage           uint32

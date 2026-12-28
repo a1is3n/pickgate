@@ -7,6 +7,9 @@ import "os/exec"
 type TrayApp struct{}
 
 func (t *TrayApp) SetConnected(bool) {}
+func (t *TrayApp) Refresh()          {}
+
+func systemLang() string { return LangTR }
 
 func configureHiddenProcess(cmd *exec.Cmd) {}
 func IsRunningAsAdmin() bool               { return true }

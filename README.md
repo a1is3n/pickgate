@@ -6,20 +6,19 @@
 
 PickGate is a small Windows tray app that tunnels only the sites or apps you choose. Everything else keeps using your normal connection. The networking is done by [sing-box](https://github.com/SagerNet/sing-box); PickGate generates its configuration and manages it.
 
-> The app's interface is currently in Turkish only. The Turkish labels are given in parentheses below.
-
 ## Features
 
 - **Three modes**
-  - **Domains** (*Alan Adları*): only the sites on your list, with ready-made lists for Discord, Roblox, Wattpad and Instagram
-  - **Apps** (*Uygulamalar*): only the selected apps, or everything except them
-  - **Everything** (*Her Şey*): all traffic
+  - **Domains**: only the sites on your list, with ready-made lists for Discord, Roblox, Wattpad and Instagram
+  - **Apps**: only the selected apps, or everything except them
+  - **Everything**: all traffic
 - **Two methods**
   - **DPI:** fragments the TLS handshake and resolves DNS over HTTPS (DoH). No server needed; your IP address does not change.
   - **WireGuard:** uses your own `.conf` file.
 - Option to keep the local network (printers, NAS, router) outside the tunnel
 - With the DPI method, QUIC is rejected for the selected traffic so that browsers fall back to TCP, where fragmentation works
 - Tray icon: green when connected, gray when not
+- English and Turkish interface: follows the Windows display language, can be changed in Settings
 
 ## Installation
 
@@ -28,9 +27,9 @@ Requirements: 64-bit Windows 10/11 and administrator rights (needed for the virt
 1. Download `PickGate-win64.zip` from the [latest release](https://github.com/a1is3n/pickgate/releases/latest) and extract it to a folder (or build it yourself as shown below).
 2. Download the `windows-amd64` package from [sing-box releases](https://github.com/SagerNet/sing-box/releases). PickGate was tested with the 1.14 series.
 3. Put `sing-box.exe` and, if present, `libcronet.dll` in the same folder as `PickGate.exe`.
-4. Run `PickGate.exe`, accept the administrator prompt and click **Bağlan** (Connect).
+4. Run `PickGate.exe`, accept the administrator prompt and click **Connect**.
 
-Closing the window does not disconnect. To quit completely, right-click the tray icon and choose **Çıkış** (Exit).
+Closing the window does not disconnect. To quit completely, right-click the tray icon and choose **Exit**.
 
 ## Building
 

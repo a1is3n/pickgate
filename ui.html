@@ -346,13 +346,13 @@
   <div class="brand">
     <div id="brandDot" class="brand-dot"></div>
     <span>PickGate</span>
-    <span class="pill" id="adminPill">Kontrol...</span>
+    <span class="pill" id="adminPill"></span>
   </div>
   <nav>
-    <button id="tab-domains" class="active" onclick="switchTab('domains')">Alan Adları</button>
-    <button id="tab-apps" onclick="switchTab('apps')">Uygulamalar</button>
-    <button id="tab-all" onclick="switchTab('all')">Her Şey</button>
-    <button id="tab-settings" onclick="switchTab('settings')">Ayarlar</button>
+    <button id="tab-domains" class="active" onclick="switchTab('domains')" data-i18n="tabDomains"></button>
+    <button id="tab-apps" onclick="switchTab('apps')" data-i18n="tabApps"></button>
+    <button id="tab-all" onclick="switchTab('all')" data-i18n="tabAll"></button>
+    <button id="tab-settings" onclick="switchTab('settings')" data-i18n="tabSettings"></button>
   </nav>
 </header>
 
@@ -363,93 +363,94 @@
 
     <!-- DOMAINS TAB -->
     <section id="panel-domains" class="card">
-      <h2>Alan Adı Bazlı Yönlendirme (Uygulama Fark Etmeksizin)</h2>
-      <p class="sub">
-        Aşağıdaki alan adlarına <strong>hangi tarayıcı veya uygulamadan</strong> gidilirse gidilsin seçili tünel/DPI uygulanır.
-        Diğer tüm siteler ve yerel ağ (RDP, şirket sunucuları vb.) doğrudan internete çıkar.
-      </p>
+      <h2 data-i18n="domTitle"></h2>
+      <p class="sub" data-i18n="domSub"></p>
 
       <button id="btnModeDomains" class="btn btn-sm" style="margin-bottom:12px;" onclick="setMode('domains')"></button>
 
       <div class="row">
-        <input type="text" id="domainInput" placeholder="Alan adı ekle (örn. discord.com veya youtube.com)" onkeydown="if(event.key==='Enter') addDomain()" />
-        <button class="btn btn-primary" onclick="addDomain()">Ekle</button>
+        <input type="text" id="domainInput" data-i18n-ph="domPh" onkeydown="if(event.key==='Enter') addDomain()" />
+        <button class="btn btn-primary" onclick="addDomain()" data-i18n="add"></button>
       </div>
 
       <div class="presets" id="presetBar"></div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:12px; color:var(--muted);" id="domainCount">0 alan adı</span>
-        <button class="btn btn-sm" onclick="clearDomains()">Listeyi Temizle</button>
+        <span style="font-size:12px; color:var(--muted);" id="domainCount"></span>
+        <button class="btn btn-sm" onclick="clearDomains()" data-i18n="clearList"></button>
       </div>
       <div class="chips" id="domainChips"></div>
     </section>
 
     <!-- APPS TAB -->
     <section id="panel-apps" class="card hidden">
-      <h2>Uygulama Bazlı Yönlendirme</h2>
-      <p class="sub">Yalnızca seçili uygulamaları tünele sokabilir veya seçili uygulamaları hariç tutabilirsiniz. Önce uygulamaları seçin, sonra modu açmak için aşağıdaki iki düğmeden birine basın.</p>
+      <h2 data-i18n="appTitle"></h2>
+      <p class="sub" data-i18n="appSub"></p>
 
       <div class="row" style="margin-bottom:12px;">
-        <button id="btnAppsInclude" class="btn btn-sm" onclick="setMode('apps_include')">Yalnızca Seçili Uygulamalar</button>
-        <button id="btnAppsExclude" class="btn btn-sm" onclick="setMode('apps_exclude')">Seçililer Hariç Her Şey</button>
-        <button class="btn btn-sm" style="margin-left:auto;" onclick="loadProcesses()">Çalışanları Yenile</button>
+        <button id="btnAppsInclude" class="btn btn-sm" onclick="setMode('apps_include')" data-i18n="appsOnly"></button>
+        <button id="btnAppsExclude" class="btn btn-sm" onclick="setMode('apps_exclude')" data-i18n="appsExcept"></button>
+        <button class="btn btn-sm" style="margin-left:auto;" onclick="loadProcesses()" data-i18n="refreshProcs"></button>
       </div>
 
       <div class="row" style="margin-bottom:10px;">
-        <input type="text" id="appManualInput" placeholder="Uygulama adı ekle (örn. chrome.exe, Discord.exe)" onkeydown="if(event.key==='Enter') addManualApp()" />
-        <button class="btn btn-primary" onclick="addManualApp()">Ekle</button>
+        <input type="text" id="appManualInput" data-i18n-ph="appPh" onkeydown="if(event.key==='Enter') addManualApp()" />
+        <button class="btn btn-primary" onclick="addManualApp()" data-i18n="add"></button>
       </div>
 
       <div class="chips" id="selectedAppChips" style="margin-bottom:12px;"></div>
-      <div style="font-size:12px; color:var(--muted);">Çalışan uygulamalar (tıklayarak ekle/çıkar):</div>
+      <div style="font-size:12px; color:var(--muted);" data-i18n="procHint"></div>
       <div class="proc-list" id="procList"></div>
     </section>
 
     <!-- ALL TAB -->
     <section id="panel-all" class="card hidden">
-      <h2>Tüm Trafik Modu</h2>
-      <p class="sub">
-        Bilgisayardan çıkan tüm internet trafiği seçili yöntem (DPI veya WireGuard) üzerinden yönlendirilir.
-        Ayarlar sekmesindeki <strong>Yerel ağ / RDP hariç tut</strong> açıksa iç ağ bağlantılarınıza dokunulmaz.
-      </p>
+      <h2 data-i18n="allTitle"></h2>
+      <p class="sub" data-i18n="allSub"></p>
       <button id="btnModeAll" class="btn btn-sm" style="margin-bottom:12px;" onclick="setMode('all')"></button>
-      <div class="alert alert-ok" style="margin-bottom:0;">
-        Bu modda herhangi bir alan adı veya uygulama seçmenize gerek yoktur. <strong>Bu modu kullan</strong>'a, ardından sağdan <strong>Bağlan</strong>'a basmanız yeterlidir.
-      </div>
+      <div class="alert alert-ok" style="margin-bottom:0;" data-i18n="allHint"></div>
     </section>
 
     <!-- SETTINGS TAB -->
     <section id="panel-settings" class="card hidden">
-      <h2>Gelişmiş Ayarlar</h2>
-      <p class="sub">Değişiklikler otomatik kaydedilir; tünel bağlıysa yeni ayarlarla yeniden başlatılır.</p>
+      <h2 data-i18n="setTitle"></h2>
+      <p class="sub" data-i18n="setSub"></p>
 
       <div class="col">
         <div>
-          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">DPI Aşma Yöntemi</label>
-          <select id="dpiMethodSelect" onchange="saveFromSettings()">
-            <option value="tls_record_fragment">TLS Kayıt Bölme (tls_record_fragment — önerilen)</option>
-            <option value="tls_fragment">TLS Parçalama (tls_fragment + 500ms yedek)</option>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">Dil / Language</label>
+          <select id="langSelect" onchange="saveFromSettings()">
+            <option value="" data-i18n="langAuto"></option>
+            <option value="tr">Türkçe</option>
+            <option value="en">English</option>
           </select>
         </div>
 
         <div>
-          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">Şifreli DNS (DoH) Sunucusu</label>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;" data-i18n="dpiMethod"></label>
+          <select id="dpiMethodSelect" onchange="saveFromSettings()">
+            <option value="tls_record_fragment" data-i18n="optRecord"></option>
+            <option value="tls_fragment" data-i18n="optFragment"></option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;" data-i18n="dohLabel"></label>
           <select id="dohSelect" onchange="saveFromSettings()"></select>
         </div>
 
         <div>
-          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">Bağlantı Test Adresi</label>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;" data-i18n="testLabel"></label>
           <div class="row">
             <input type="text" id="testUrlInput" placeholder="https://discord.com/" />
-            <button class="btn" onclick="saveFromSettings()">Kaydet</button>
+            <button class="btn" onclick="saveFromSettings()" data-i18n="save"></button>
           </div>
         </div>
 
         <div class="toggle-row">
           <div>
-            <label for="lanBypassCheck">Yerel Ağ ve RDP Trafiğini Hariç Tut</label>
-            <small>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 adreslerini doğrudan çıkarır (RDP/ERP kopmaz).</small>
+            <label for="lanBypassCheck" data-i18n="lanLabel"></label>
+            <small data-i18n="lanSub"></small>
           </div>
           <input type="checkbox" id="lanBypassCheck" style="width:18px; height:18px; cursor:pointer;" onchange="saveFromSettings()" />
         </div>
@@ -460,44 +461,44 @@
   <!-- Right Control Sidebar -->
   <div class="col">
     <section id="statusCard" class="card status-card">
-      <div class="status-title" id="statusText">Bağlı değil</div>
-      <div class="status-meta" id="statusMeta">Hazır</div>
+      <div class="status-title" id="statusText"></div>
+      <div class="status-meta" id="statusMeta"></div>
 
-      <label style="font-size:11.5px; color:#9dc5dc; display:block; margin-bottom:5px;">Bağlantı Yöntemi</label>
+      <label style="font-size:11.5px; color:#9dc5dc; display:block; margin-bottom:5px;" data-i18n="connMethod"></label>
       <select id="connModeSelect" onchange="onConnModeChange()">
-        <option value="dpi">DPI Aşma (Sunucusuz)</option>
+        <option value="dpi" data-i18n="optDpi"></option>
         <option value="wireguard">WireGuard (.conf)</option>
       </select>
 
-      <button id="connectBtn" class="connect-btn" onclick="toggleConnect()">Bağlan</button>
+      <button id="connectBtn" class="connect-btn" onclick="toggleConnect()"></button>
 
       <div style="display:flex; gap:8px;">
-        <button class="btn btn-sm" style="flex:1;" onclick="runTest()">Bağlantıyı Test Et</button>
+        <button class="btn btn-sm" style="flex:1;" onclick="runTest()" data-i18n="testBtn"></button>
       </div>
       <div id="testResult" style="font-size:12px; margin-top:8px; color:var(--muted);"></div>
     </section>
 
     <!-- WireGuard Box -->
     <section id="wgCard" class="card hidden">
-      <h2>WireGuard Profili</h2>
-      <p class="sub" id="wgSummaryText">Henüz WireGuard .conf yüklenmedi.</p>
+      <h2 data-i18n="wgTitle"></h2>
+      <p class="sub" id="wgSummaryText"></p>
       <div class="row" style="margin-bottom:10px;">
         <input type="file" id="wgFileInput" accept=".conf,.txt" class="hidden" onchange="onWgFile(event)" />
-        <button class="btn btn-sm" onclick="document.getElementById('wgFileInput').click()">.conf Dosyası Seç</button>
-        <button class="btn btn-sm" onclick="toggleWgEditor()">Yapıştır / Düzenle</button>
+        <button class="btn btn-sm" onclick="document.getElementById('wgFileInput').click()" data-i18n="wgPick"></button>
+        <button class="btn btn-sm" onclick="toggleWgEditor()" data-i18n="wgPaste"></button>
       </div>
       <div id="wgEditorBox" class="hidden col">
         <textarea id="wgTextarea" placeholder="[Interface]&#10;PrivateKey = ...&#10;Address = ...&#10;&#10;[Peer]&#10;PublicKey = ...&#10;Endpoint = ...:51820"></textarea>
         <div class="row">
-          <button class="btn btn-primary btn-sm" onclick="saveWgConf()">Profili Kaydet</button>
-          <button class="btn btn-sm" onclick="toggleWgEditor()">İptal</button>
+          <button class="btn btn-primary btn-sm" onclick="saveWgConf()" data-i18n="wgSave"></button>
+          <button class="btn btn-sm" onclick="toggleWgEditor()" data-i18n="cancel"></button>
         </div>
       </div>
     </section>
 
     <!-- Active Mode Summary -->
     <section class="card">
-      <h2>Aktif Özet</h2>
+      <h2 data-i18n="sumTitle"></h2>
       <div style="font-size:12.5px; color:var(--muted); line-height:1.6;" id="summaryBox"></div>
     </section>
   </div>
@@ -506,14 +507,181 @@
 <footer>
   <details>
     <summary>
-      <span>▶ Günlük (sing-box)</span>
-      <span id="logCount" class="pill">0 satır</span>
+      <span data-i18n="logTitle"></span>
+      <span id="logCount" class="pill"></span>
     </summary>
-    <div class="log-box" id="logBox">Henüz günlük kaydı yok.</div>
+    <div class="log-box" id="logBox"></div>
   </details>
 </footer>
 
+<script type="application/json" id="i18n">
+{
+  "tr": {
+    "tabDomains": "Alan Adları",
+    "tabApps": "Uygulamalar",
+    "tabAll": "Her Şey",
+    "tabSettings": "Ayarlar",
+    "domTitle": "Alan Adı Bazlı Yönlendirme (Uygulama Fark Etmeksizin)",
+    "domSub": "Aşağıdaki alan adlarına **hangi tarayıcı veya uygulamadan** gidilirse gidilsin seçili tünel/DPI uygulanır. Diğer tüm siteler ve yerel ağ (RDP, şirket sunucuları vb.) doğrudan internete çıkar.",
+    "domPh": "Alan adı ekle (örn. discord.com veya youtube.com)",
+    "add": "Ekle",
+    "clearList": "Listeyi Temizle",
+    "appTitle": "Uygulama Bazlı Yönlendirme",
+    "appSub": "Yalnızca seçili uygulamaları tünele sokabilir veya seçili uygulamaları hariç tutabilirsiniz. Önce uygulamaları seçin, sonra modu açmak için aşağıdaki iki düğmeden birine basın.",
+    "appsOnly": "Yalnızca Seçili Uygulamalar",
+    "appsExcept": "Seçililer Hariç Her Şey",
+    "refreshProcs": "Çalışanları Yenile",
+    "appPh": "Uygulama adı ekle (örn. chrome.exe, Discord.exe)",
+    "procHint": "Çalışan uygulamalar (tıklayarak ekle/çıkar):",
+    "allTitle": "Tüm Trafik Modu",
+    "allSub": "Bilgisayardan çıkan tüm internet trafiği seçili yöntem (DPI veya WireGuard) üzerinden yönlendirilir. Ayarlar sekmesindeki **Yerel Ağ ve RDP Trafiğini Hariç Tut** açıksa iç ağ bağlantılarınıza dokunulmaz.",
+    "allHint": "Bu modda herhangi bir alan adı veya uygulama seçmenize gerek yoktur. **Bu modu kullan**'a, ardından sağdan **Bağlan**'a basmanız yeterlidir.",
+    "setTitle": "Gelişmiş Ayarlar",
+    "setSub": "Değişiklikler otomatik kaydedilir; tünel bağlıysa yeni ayarlarla yeniden başlatılır.",
+    "dpiMethod": "DPI Aşma Yöntemi",
+    "optRecord": "TLS Kayıt Bölme (tls_record_fragment — önerilen)",
+    "optFragment": "TLS Parçalama (tls_fragment + 500ms yedek)",
+    "dohLabel": "Şifreli DNS (DoH) Sunucusu",
+    "testLabel": "Bağlantı Test Adresi",
+    "save": "Kaydet",
+    "lanLabel": "Yerel Ağ ve RDP Trafiğini Hariç Tut",
+    "lanSub": "10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 adreslerini doğrudan çıkarır (RDP/ERP kopmaz).",
+    "langAuto": "Otomatik (Windows dili)",
+    "connMethod": "Bağlantı Yöntemi",
+    "optDpi": "DPI Aşma (Sunucusuz)",
+    "testBtn": "Bağlantıyı Test Et",
+    "wgTitle": "WireGuard Profili",
+    "wgPick": ".conf Dosyası Seç",
+    "wgPaste": "Yapıştır / Düzenle",
+    "wgSave": "Profili Kaydet",
+    "cancel": "İptal",
+    "sumTitle": "Aktif Özet",
+    "logTitle": "▶ Günlük (sing-box)",
+    "remove": "Kaldır",
+    "upSec": "{0} saniyedir",
+    "upMin": "{0} dakikadır",
+    "upHour": "{0} sa {1} dk",
+    "needDomain": "Önce en az bir alan adı ekleyin.",
+    "needApp": "Önce en az bir uygulama seçin.",
+    "admin": "Yönetici",
+    "stdUser": "Standart Kullanıcı",
+    "on": "Bağlı",
+    "off": "Bağlı değil",
+    "ready": "Bağlanmaya hazır",
+    "noBin": "sing-box.exe eksik!",
+    "connect": "Bağlan",
+    "disconnect": "Bağlantıyı Kes",
+    "domCount": "{0} alan adı tanımlı",
+    "modeOn": "✓ Bu mod kullanımda",
+    "modeUse": "Bu modu kullan",
+    "wgReady": "Hazır:",
+    "wgAddr": "Adres:",
+    "wgNone": "Henüz WireGuard .conf yüklenmedi.",
+    "mDom": "Alan adı bazlı ({0} alan adı)",
+    "mInc": "Yalnızca seçili uygulamalar ({0})",
+    "mExc": "Seçililer hariç her şey ({0} hariç)",
+    "mAll": "Tüm trafik",
+    "cFrag": "TLS parçalama",
+    "cRec": "TLS kayıt bölme",
+    "sMode": "Mod:",
+    "sMethod": "Yöntem:",
+    "sLan": "Yerel Ağ/RDP:",
+    "lanDirect": "Doğrudan (korumalı)",
+    "lanTunnel": "Tünel içinde",
+    "logLines": "{0} satır",
+    "logNone": "Henüz günlük kaydı yok.",
+    "testing": "Test ediliyor...",
+    "testOk": "✓ Erişilebilir (HTTP {0}, {1} ms)",
+    "testErr": "Hata",
+    "testFail": "✗ Erişilemedi ({0} ms): {1}",
+    "closed": "PickGate kapatıldı. Bu pencereyi kapatabilirsiniz."
+  },
+  "en": {
+    "tabDomains": "Domains",
+    "tabApps": "Apps",
+    "tabAll": "Everything",
+    "tabSettings": "Settings",
+    "domTitle": "Route by Domain (From Any App)",
+    "domSub": "The selected method (DPI or WireGuard) is applied to the domains below **no matter which browser or app** opens them. All other sites and the local network (RDP, company servers etc.) connect directly.",
+    "domPh": "Add a domain (e.g. discord.com or youtube.com)",
+    "add": "Add",
+    "clearList": "Clear List",
+    "appTitle": "Route by App",
+    "appSub": "You can tunnel only the selected apps, or everything except them. Select the apps first, then click one of the two buttons below to turn the mode on.",
+    "appsOnly": "Only Selected Apps",
+    "appsExcept": "Everything Except Selected",
+    "refreshProcs": "Refresh Running Apps",
+    "appPh": "Add an app name (e.g. chrome.exe, Discord.exe)",
+    "procHint": "Running apps (click to add or remove):",
+    "allTitle": "All Traffic Mode",
+    "allSub": "All internet traffic from this computer goes through the selected method (DPI or WireGuard). If **Exclude Local Network and RDP Traffic** is on in the Settings tab, your internal network connections are left alone.",
+    "allHint": "You do not need to choose any domains or apps in this mode. Click **Use this mode**, then **Connect** on the right.",
+    "setTitle": "Advanced Settings",
+    "setSub": "Changes are saved automatically; if the tunnel is connected, it restarts with the new settings.",
+    "dpiMethod": "DPI Circumvention Method",
+    "optRecord": "TLS record splitting (tls_record_fragment — recommended)",
+    "optFragment": "TLS fragmentation (tls_fragment + 500 ms fallback)",
+    "dohLabel": "Encrypted DNS (DoH) Server",
+    "testLabel": "Connection Test Address",
+    "save": "Save",
+    "lanLabel": "Exclude Local Network and RDP Traffic",
+    "lanSub": "Connects directly to 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16 (RDP and ERP sessions stay up).",
+    "langAuto": "Automatic (Windows language)",
+    "connMethod": "Connection Method",
+    "optDpi": "DPI Circumvention (No Server)",
+    "testBtn": "Test Connection",
+    "wgTitle": "WireGuard Profile",
+    "wgPick": "Choose .conf File",
+    "wgPaste": "Paste / Edit",
+    "wgSave": "Save Profile",
+    "cancel": "Cancel",
+    "sumTitle": "Active Summary",
+    "logTitle": "▶ Log (sing-box)",
+    "remove": "Remove",
+    "upSec": "for {0} s",
+    "upMin": "for {0} min",
+    "upHour": "for {0} h {1} min",
+    "needDomain": "Add at least one domain first.",
+    "needApp": "Select at least one app first.",
+    "admin": "Administrator",
+    "stdUser": "Standard User",
+    "on": "Connected",
+    "off": "Not connected",
+    "ready": "Ready to connect",
+    "noBin": "sing-box.exe is missing!",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "domCount": "Domains: {0}",
+    "modeOn": "✓ This mode is active",
+    "modeUse": "Use this mode",
+    "wgReady": "Ready:",
+    "wgAddr": "Address:",
+    "wgNone": "No WireGuard .conf loaded yet.",
+    "mDom": "By domain ({0} in the list)",
+    "mInc": "Only selected apps ({0})",
+    "mExc": "Everything except selected ({0} excluded)",
+    "mAll": "All traffic",
+    "cFrag": "TLS fragmentation",
+    "cRec": "TLS record splitting",
+    "sMode": "Mode:",
+    "sMethod": "Method:",
+    "sLan": "Local Network/RDP:",
+    "lanDirect": "Direct (protected)",
+    "lanTunnel": "Through the tunnel",
+    "logLines": "Lines: {0}",
+    "logNone": "No log entries yet.",
+    "testing": "Testing...",
+    "testOk": "✓ Reachable (HTTP {0}, {1} ms)",
+    "testErr": "Error",
+    "testFail": "✗ Not reachable ({0} ms): {1}",
+    "closed": "PickGate was closed. You can close this window."
+  }
+}
+</script>
+
 <script>
+const I18N = JSON.parse(document.getElementById('i18n').textContent);
+let lang = '';
 let state = null;
 let activeTab = 'domains';
 let runningProcs = [];
@@ -539,18 +707,35 @@ function el(tag, text) {
   return e;
 }
 
+// t çeviriyi döndürür; {0}, {1} yerlerine değerleri koyar.
+function t(key, ...args) {
+  return I18N[lang][key].replace(/\{(\d)\}/g, (_, i) => args[i]);
+}
+
+// Sabit metinleri doldurur. **kalın** kısımlar <strong> olur, HTML yorumlanmaz.
+function applyLang(next) {
+  if (!I18N[next] || next === lang) return;
+  lang = next;
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(e => {
+    e.replaceChildren(...t(e.dataset.i18n).split('**').map((part, i) => i % 2 ? el('strong', part) : part));
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => { e.placeholder = t(e.dataset.i18nPh); });
+  document.getElementById('testResult').textContent = '';
+}
+
 function fillChip(c, text) {
   const b = el('button', '×');
-  b.title = 'Kaldır';
+  b.title = t('remove');
   c.append(el('span', text), b);
 }
 
 function fmtUptime(sec) {
-  if (sec < 60) return `${sec} saniyedir`;
+  if (sec < 60) return t('upSec', sec);
   const m = Math.floor(sec / 60);
-  if (m < 60) return `${m} dakikadır`;
+  if (m < 60) return t('upMin', m);
   const h = Math.floor(m / 60);
-  return `${h} sa ${m % 60} dk`;
+  return t('upHour', h, m % 60);
 }
 
 function showAlert(msg) {
@@ -562,9 +747,9 @@ function showAlert(msg) {
 
 function switchTab(tab) {
   activeTab = tab;
-  ['domains', 'apps', 'all', 'settings'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+  ['domains', 'apps', 'all', 'settings'].forEach(name => {
+    document.getElementById('tab-' + name).classList.toggle('active', name === tab);
+    document.getElementById('panel-' + name).classList.toggle('hidden', name !== tab);
   });
 
   if (tab === 'apps') loadProcesses();
@@ -574,8 +759,8 @@ function switchTab(tab) {
 // Mod yalnız bu düğmelerle değişir; sekme değiştirmek tünele dokunmaz.
 function setMode(m) {
   const s = state.settings;
-  if (m === 'domains' && !(s.domains || []).length) { showAlert('Önce en az bir alan adı ekleyin.'); return; }
-  if (m === 'apps_include' && !(s.apps || []).length) { showAlert('Önce en az bir uygulama seçin.'); return; }
+  if (m === 'domains' && !(s.domains || []).length) { showAlert(t('needDomain')); return; }
+  if (m === 'apps_include' && !(s.apps || []).length) { showAlert(t('needApp')); return; }
   s.route_mode = m;
   persistSettings();
 }
@@ -589,20 +774,21 @@ async function persistSettings() {
 
 function render() {
   if (!state) return;
+  applyLang(state.lang);
   const s = state.settings;
 
   // Header & status
   document.getElementById('brandDot').classList.toggle('on', state.connected);
   const adminPill = document.getElementById('adminPill');
-  adminPill.textContent = state.is_admin ? 'Yönetici' : 'Standart Kullanıcı';
+  adminPill.textContent = state.is_admin ? t('admin') : t('stdUser');
 
   const card = document.getElementById('statusCard');
   card.classList.toggle('connected', state.connected);
-  document.getElementById('statusText').textContent = state.connected ? 'Bağlı' : 'Bağlı değil';
+  document.getElementById('statusText').textContent = state.connected ? t('on') : t('off');
   document.getElementById('statusMeta').textContent = state.connected
     ? fmtUptime(state.uptime_sec)
-    : (state.singbox_found ? 'Bağlanmaya hazır' : 'sing-box.exe eksik!');
-  document.getElementById('connectBtn').textContent = state.connected ? 'Bağlantıyı Kes' : 'Bağlan';
+    : (state.singbox_found ? t('ready') : t('noBin'));
+  document.getElementById('connectBtn').textContent = state.connected ? t('disconnect') : t('connect');
   document.getElementById('connectBtn').disabled = busy;
 
   document.getElementById('connModeSelect').value = s.conn_mode;
@@ -628,7 +814,7 @@ function render() {
   const chips = document.getElementById('domainChips');
   chips.innerHTML = '';
   const doms = s.domains || [];
-  document.getElementById('domainCount').textContent = `${doms.length} alan adı tanımlı`;
+  document.getElementById('domainCount').textContent = t('domCount', doms.length);
   doms.forEach(d => {
     const c = document.createElement('div');
     c.className = 'chip';
@@ -647,7 +833,7 @@ function render() {
   [['btnModeDomains', 'domains'], ['btnModeAll', 'all']].forEach(([id, m]) => {
     const b = document.getElementById(id);
     const on = s.route_mode === m;
-    b.textContent = on ? '✓ Bu mod kullanımda' : 'Bu modu kullan';
+    b.textContent = on ? t('modeOn') : t('modeUse');
     b.disabled = on;
     b.classList.toggle('btn-primary', !on);
   });
@@ -670,6 +856,7 @@ function render() {
   renderProcesses();
 
   // Settings
+  document.getElementById('langSelect').value = s.language || '';
   document.getElementById('dpiMethodSelect').value = s.dpi_method;
   const dohSel = document.getElementById('dohSelect');
   if (dohSel.options.length === 0) {
@@ -689,25 +876,25 @@ function render() {
   // WireGuard summary
   const wgEl = document.getElementById('wgSummaryText');
   if (state.wg_summary && state.wg_summary.valid) {
-    wgEl.replaceChildren(el('strong', 'Hazır:'), ' ' + state.wg_summary.endpoint, document.createElement('br'),
-      'Adres: ' + (state.wg_summary.address || []).join(', '));
+    wgEl.replaceChildren(el('strong', t('wgReady')), ' ' + state.wg_summary.endpoint, document.createElement('br'),
+      t('wgAddr') + ' ' + (state.wg_summary.address || []).join(', '));
   } else {
-    wgEl.textContent = (state.wg_summary && state.wg_summary.error) || 'Henüz WireGuard .conf yüklenmedi.';
+    wgEl.textContent = (state.wg_summary && state.wg_summary.error) || t('wgNone');
   }
 
   // Summary box
   const modeLabels = {
-    domains: `Alan adı bazlı (${doms.length} alan adı)`,
-    apps_include: `Yalnızca seçili uygulamalar (${(s.apps || []).length})`,
-    apps_exclude: `Seçililer hariç her şey (${(s.apps || []).length} hariç)`,
-    all: 'Tüm trafik'
+    domains: t('mDom', doms.length),
+    apps_include: t('mInc', (s.apps || []).length),
+    apps_exclude: t('mExc', (s.apps || []).length),
+    all: t('mAll')
   };
-  const connLabel = s.conn_mode === 'wireguard' ? 'WireGuard VPN' : `DPI (${s.dpi_method === 'tls_fragment' ? 'TLS parçalama' : 'TLS kayıt bölme'})`;
+  const connLabel = s.conn_mode === 'wireguard' ? 'WireGuard VPN' : `DPI (${s.dpi_method === 'tls_fragment' ? t('cFrag') : t('cRec')})`;
   document.getElementById('summaryBox').replaceChildren(...[
-    ['Mod:', modeLabels[s.route_mode] || s.route_mode],
-    ['Yöntem:', connLabel],
+    [t('sMode'), modeLabels[s.route_mode] || s.route_mode],
+    [t('sMethod'), connLabel],
     ['DNS:', `${s.doh_server.toUpperCase()} (DoH)`],
-    ['Yerel Ağ/RDP:', s.bypass_private_lan ? 'Doğrudan (korumalı)' : 'Tünel içinde']
+    [t('sLan'), s.bypass_private_lan ? t('lanDirect') : t('lanTunnel')]
   ].map(([label, value]) => {
     const row = document.createElement('div');
     row.append(el('strong', label), ' ' + value);
@@ -716,9 +903,9 @@ function render() {
 
   // Logs
   const logs = state.logs || [];
-  document.getElementById('logCount').textContent = `${logs.length} satır`;
+  document.getElementById('logCount').textContent = t('logLines', logs.length);
   const logBox = document.getElementById('logBox');
-  logBox.textContent = logs.length ? logs.join('\n') : 'Henüz günlük kaydı yok.';
+  logBox.textContent = logs.length ? logs.join('\n') : t('logNone');
 }
 
 function addDomain() {
@@ -782,6 +969,7 @@ function saveFromSettings() {
   state.settings.dpi_method = document.getElementById('dpiMethodSelect').value;
   state.settings.doh_server = document.getElementById('dohSelect').value;
   state.settings.test_url = document.getElementById('testUrlInput').value.trim() || 'https://discord.com/';
+  state.settings.language = document.getElementById('langSelect').value;
   state.settings.bypass_private_lan = document.getElementById('lanBypassCheck').checked;
   persistSettings();
 }
@@ -829,14 +1017,14 @@ async function toggleConnect() {
 
 async function runTest() {
   const out = document.getElementById('testResult');
-  out.textContent = 'Test ediliyor...';
+  out.textContent = t('testing');
   const res = await api('/api/test', 'POST', { url: state.settings.test_url });
   if (res.ok) {
     out.style.color = '#86efac';
-    out.textContent = `✓ Erişilebilir (HTTP ${res.status}, ${res.ms} ms)`;
+    out.textContent = t('testOk', res.status, res.ms);
   } else {
     out.style.color = '#fca5a5';
-    out.textContent = `✗ Erişilemedi (${res.ms || 0} ms): ${res.error || 'Hata'}`;
+    out.textContent = t('testFail', res.ms || 0, res.error || t('testErr'));
   }
 }
 
@@ -867,7 +1055,7 @@ async function watchApp() {
     } catch (e) {
       clearInterval(refreshTimer);
       window.close();
-      const msg = el('p', 'PickGate kapatıldı. Bu pencereyi kapatabilirsiniz.');
+      const msg = el('p', t('closed'));
       msg.style.cssText = 'margin:auto; color:var(--muted);';
       document.body.replaceChildren(msg);
       return;
@@ -875,6 +1063,7 @@ async function watchApp() {
   }
 }
 
+applyLang(navigator.language.startsWith('tr') ? 'tr' : 'en');
 refreshState();
 const refreshTimer = setInterval(refreshState, 2000);
 watchApp();

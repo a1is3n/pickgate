@@ -18,6 +18,7 @@ PickGate, yalnız seçtiğin siteleri ya da uygulamaları tünele alan küçük 
 - Yerel ağı (yazıcı, NAS, modem) tünelin dışında tutma seçeneği
 - DPI yönteminde seçili trafiğin QUIC'i reddedilir, tarayıcı parçalamanın işe yaradığı TCP'ye döner
 - Tepsi simgesi: yeşil bağlı, gri bağlı değil
+- Türkçe ve İngilizce arayüz: Windows'un diline uyar, Ayarlar'dan değiştirilebilir
 
 ## Kurulum
 

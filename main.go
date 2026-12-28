@@ -33,6 +33,7 @@ type AppStateResponse struct {
 	Presets      []DomainPreset   `json:"presets"`
 	DoHProviders []DoHProvider    `json:"doh_providers"`
 	Logs         []string         `json:"logs"`
+	Lang         string           `json:"lang"`
 }
 
 func main() {
@@ -71,6 +72,7 @@ func main() {
 
 	var mu sync.Mutex
 	settings := LoadSettings()
+	setLanguage(settings.Language)
 	var tray *TrayApp
 
 	tm := NewTunnelManager(func(connected bool) {
@@ -81,12 +83,12 @@ func main() {
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "HTTP sunucu başlatılamadı:", err)
+		fmt.Fprintln(os.Stderr, L("HTTP sunucu başlatılamadı:", "Could not start the HTTP server:"), err)
 		os.Exit(1)
 	}
 	token, err := newAPIToken()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Oturum anahtarı üretilemedi:", err)
+		fmt.Fprintln(os.Stderr, L("Oturum anahtarı üretilemedi:", "Could not create the session key:"), err)
 		os.Exit(1)
 	}
 	host := ln.Addr().String()
@@ -121,35 +123,41 @@ func main() {
 			Presets:      BuiltinPresets,
 			DoHProviders: DoHProviders,
 			Logs:         tm.Logs(),
+			Lang:         currentLang(),
 		})
 	})
 
 	mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST gerekli"})
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": L("POST gerekli", "POST required")})
 			return
 		}
 		var next Settings
 		if err := json.NewDecoder(r.Body).Decode(&next); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Geçersiz JSON: " + err.Error()})
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": L("Geçersiz JSON: ", "Invalid JSON: ") + err.Error()})
 			return
 		}
 		next.Domains = NormalizeDomains(next.Domains)
 		next.Apps = NormalizeApps(next.Apps)
 		if err := SaveSettings(next); err != nil {
-			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "Kaydedilemedi: " + err.Error()})
+			writeJSON(w, http.StatusInternalServerError, map[string]string{"error": L("Kaydedilemedi: ", "Could not save: ") + err.Error()})
 			return
 		}
 		mu.Lock()
 		settings = next
 		mu.Unlock()
+		oldLang := currentLang()
+		setLanguage(next.Language)
+		if tray != nil && currentLang() != oldLang {
+			tray.Refresh()
+		}
 
 		// If currently connected, hot-restart tunnel with new settings
 		restarted, err := tm.RestartIfRunning(next)
 		if err != nil {
 			msg := err.Error()
 			if conn, _, _ := tm.Status(); conn {
-				msg = "Tünel önceki ayarla çalışmaya devam ediyor. " + msg
+				msg = L("Tünel önceki ayarla çalışmaya devam ediyor. ", "The tunnel keeps running with the previous settings. ") + msg
 			}
 			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "restarted": false, "error": msg})
 			return
@@ -159,7 +167,7 @@ func main() {
 
 	mux.HandleFunc("/api/connect", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST gerekli"})
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": L("POST gerekli", "POST required")})
 			return
 		}
 		mu.Lock()
@@ -174,7 +182,7 @@ func main() {
 
 	mux.HandleFunc("/api/disconnect", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
-			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "POST gerekli"})
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": L("POST gerekli", "POST required")})
 			return
 		}
 		tm.Stop()
@@ -213,7 +221,7 @@ func main() {
 			mu.Unlock()
 		}
 		if !strings.HasPrefix(target, "https://") {
-			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": "Test adresi https:// ile başlamalı."})
+			writeJSON(w, http.StatusBadRequest, map[string]any{"ok": false, "error": L("Test adresi https:// ile başlamalı.", "The test address must start with https://.")})
 			return
 		}
 		client := &http.Client{Timeout: 6 * time.Second}

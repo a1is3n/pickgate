@@ -134,7 +134,7 @@ func BuildSingBoxConfig(s Settings, captureV6 bool) ([]byte, error) {
 	switch s.RouteMode {
 	case RouteModeDomains:
 		if len(domains) == 0 {
-			return nil, fmt.Errorf("Alan adı bazlı mod için en az bir alan adı ekleyin (örn. discord.com)")
+			return nil, fmt.Errorf(L("Alan adı bazlı mod için en az bir alan adı ekleyin (örn. discord.com)", "Add at least one domain for Domains mode (e.g. discord.com)"))
 		}
 		dnsRules = append(dnsRules, map[string]any{
 			"domain_suffix": domains,
@@ -144,7 +144,7 @@ func BuildSingBoxConfig(s Settings, captureV6 bool) ([]byte, error) {
 		dnsFinal = "dns-local"
 	case RouteModeAppsInclude:
 		if len(apps) == 0 {
-			return nil, fmt.Errorf("Uygulama bazlı mod için en az bir uygulama seçin")
+			return nil, fmt.Errorf(L("Uygulama bazlı mod için en az bir uygulama seçin", "Select at least one app for Apps mode"))
 		}
 		dnsRules = append(dnsRules, map[string]any{
 			"process_name": apps,
@@ -164,7 +164,7 @@ func BuildSingBoxConfig(s Settings, captureV6 bool) ([]byte, error) {
 	case RouteModeAll:
 		dnsFinal = "dns-doh"
 	default:
-		return nil, fmt.Errorf("Bilinmeyen yönlendirme modu: %s", s.RouteMode)
+		return nil, fmt.Errorf(L("Bilinmeyen yönlendirme modu: %s", "Unknown routing mode: %s"), s.RouteMode)
 	}
 
 	// IPv6 engellenecekse adını da verme; uygulama beklemeden IPv4'e gitsin.
@@ -439,19 +439,19 @@ func checkConfig(sbPath, cfgPath string) error {
 	}
 	detail := err.Error()
 	if ctx.Err() != nil {
-		detail = "doğrulama zaman aşımına uğradı"
+		detail = L("doğrulama zaman aşımına uğradı", "validation timed out")
 	} else if text := strings.TrimSpace(ansiSeq.ReplaceAllString(string(out), "")); text != "" {
 		lines := strings.Split(text, "\n")
 		detail = strings.TrimSpace(lines[len(lines)-1])
 	}
-	return fmt.Errorf("sing-box ayarı kabul etmedi: %s", detail)
+	return fmt.Errorf(L("sing-box ayarı kabul etmedi: %s", "sing-box rejected the configuration: %s"), detail)
 }
 
 // prepare yeni ayarı üretip doğrular. Çalışan tünele dokunmaz.
 func (tm *TunnelManager) prepare(s Settings) (sbPath, cfgPath string, cfgBytes []byte, err error) {
 	sbPath = tm.findBin()
 	if sbPath == "" {
-		return "", "", nil, fmt.Errorf("sing-box.exe bulunamadı. Uygulama klasöründe sing-box.exe olduğundan emin olun.")
+		return "", "", nil, fmt.Errorf(L("sing-box.exe bulunamadı. Uygulama klasöründe sing-box.exe olduğundan emin olun.", "sing-box.exe not found. Make sure it is in the same folder as the app."))
 	}
 	cfgBytes, err = BuildSingBoxConfig(s, hostHasIPv6())
 	if err != nil {
@@ -504,7 +504,7 @@ func (tm *TunnelManager) RestartIfRunning(s Settings) (bool, error) {
 // startLocked opMu tutulurken çağrılır. Eski tünel ancak yeni ayar doğrulandıktan sonra kapanır.
 func (tm *TunnelManager) startLocked(s Settings) error {
 	if tm.closed {
-		return fmt.Errorf("Uygulama kapanıyor")
+		return fmt.Errorf(L("Uygulama kapanıyor", "The app is closing"))
 	}
 	fail := func(err error) error {
 		tm.mu.Lock()
@@ -533,9 +533,9 @@ func (tm *TunnelManager) startLocked(s Settings) error {
 		return fail(err)
 	}
 
-	tm.appendLog(fmt.Sprintf("[%s] sing-box başlatılıyor (%s / %s)...", time.Now().Format("15:04:05"), s.RouteMode, s.ConnMode))
+	tm.appendLog(fmt.Sprintf(L("[%s] sing-box başlatılıyor (%s / %s)...", "[%s] starting sing-box (%s / %s)..."), time.Now().Format("15:04:05"), s.RouteMode, s.ConnMode))
 	if err := cmd.Start(); err != nil {
-		return fail(fmt.Errorf("sing-box başlatılamadı: %w", err))
+		return fail(fmt.Errorf(L("sing-box başlatılamadı: %w", "could not start sing-box: %w"), err))
 	}
 
 	done := make(chan struct{})
@@ -590,8 +590,8 @@ func (tm *TunnelManager) handleExit(c *exec.Cmd, waitErr error) {
 				break
 			}
 		}
-		tm.lastError = "Tünel durdu: " + detail
-		tm.logs = append(tm.logs, "[HATA] "+waitErr.Error())
+		tm.lastError = L("Tünel durdu: ", "Tunnel stopped: ") + detail
+		tm.logs = append(tm.logs, L("[HATA] ", "[ERROR] ")+waitErr.Error())
 	}
 	tm.mu.Unlock()
 	if tm.onChange != nil {
@@ -626,9 +626,9 @@ func (tm *TunnelManager) stopLocked() {
 		select {
 		case <-done:
 		case <-time.After(5 * time.Second):
-			tm.appendLog("[HATA] sing-box 5 saniyede kapanmadı")
+			tm.appendLog(L("[HATA] sing-box 5 saniyede kapanmadı", "[ERROR] sing-box did not exit within 5 seconds"))
 		}
-		tm.appendLog(fmt.Sprintf("[%s] Tünel durduruldu.", time.Now().Format("15:04:05")))
+		tm.appendLog(fmt.Sprintf(L("[%s] Tünel durduruldu.", "[%s] Tunnel stopped."), time.Now().Format("15:04:05")))
 	}
 	if wasConnected && tm.onChange != nil {
 		tm.onChange(false)

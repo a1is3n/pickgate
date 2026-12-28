@@ -31,6 +31,7 @@ type Settings struct {
 	WireGuardName    string   `json:"wireguard_name"`
 	TestURL          string   `json:"test_url"`
 	BypassPrivateLAN bool     `json:"bypass_private_lan"`
+	Language         string   `json:"language"` // "tr", "en"; empty follows the system
 }
 
 type DomainPreset struct {

@@ -41,17 +41,17 @@ func guard(host, token string, next http.Handler) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 
 		if r.Host != host {
-			deny(w, "Geçersiz istek adresi.")
+			deny(w, L("Geçersiz istek adresi.", "Invalid request address."))
 			return
 		}
 		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+host {
-			deny(w, "Bu kaynaktan gelen isteklere izin verilmiyor.")
+			deny(w, L("Bu kaynaktan gelen isteklere izin verilmiyor.", "Requests from this origin are not allowed."))
 			return
 		}
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			got := r.Header.Get(tokenHeader)
 			if subtle.ConstantTimeCompare([]byte(got), []byte(token)) != 1 {
-				deny(w, "Oturum geçersiz. Pencereyi tepsi simgesinden yeniden açın.")
+				deny(w, L("Oturum geçersiz. Pencereyi tepsi simgesinden yeniden açın.", "Invalid session. Reopen the window from the tray icon."))
 				return
 			}
 			r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)

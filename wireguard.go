@@ -35,13 +35,13 @@ func normalizePrefix(raw string) (string, error) {
 	if !strings.Contains(raw, "/") {
 		addr, err := netip.ParseAddr(raw)
 		if err != nil || addr.Zone() != "" {
-			return "", fmt.Errorf("geçersiz IP adresi: %s", raw)
+			return "", fmt.Errorf(L("geçersiz IP adresi: %s", "invalid IP address: %s"), raw)
 		}
 		return netip.PrefixFrom(addr, addr.BitLen()).String(), nil
 	}
 	p, err := netip.ParsePrefix(raw)
 	if err != nil {
-		return "", fmt.Errorf("geçersiz IP adresi: %s", raw)
+		return "", fmt.Errorf(L("geçersiz IP adresi: %s", "invalid IP address: %s"), raw)
 	}
 	return p.String(), nil
 }
@@ -109,11 +109,11 @@ func ParseWireGuardConf(raw string) (*WireGuardConfig, error) {
 			case "endpoint":
 				host, portStr, err := net.SplitHostPort(val)
 				if err != nil {
-					return nil, fmt.Errorf("Geçersiz Endpoint: %s", val)
+					return nil, fmt.Errorf(L("Geçersiz Endpoint: %s", "Invalid Endpoint: %s"), val)
 				}
 				port, err := strconv.Atoi(portStr)
 				if err != nil || port <= 0 || port > 65535 {
-					return nil, fmt.Errorf("Geçersiz Endpoint portu: %s", portStr)
+					return nil, fmt.Errorf(L("Geçersiz Endpoint portu: %s", "Invalid Endpoint port: %s"), portStr)
 				}
 				cfg.EndpointHost = host
 				cfg.EndpointPort = port
@@ -137,16 +137,16 @@ func ParseWireGuardConf(raw string) (*WireGuardConfig, error) {
 	}
 
 	if cfg.PrivateKey == "" {
-		return nil, fmt.Errorf("WireGuard dosyasında PrivateKey eksik")
+		return nil, fmt.Errorf(L("WireGuard dosyasında PrivateKey eksik", "PrivateKey is missing in the WireGuard file"))
 	}
 	if len(cfg.Addresses) == 0 {
-		return nil, fmt.Errorf("WireGuard dosyasında Address eksik")
+		return nil, fmt.Errorf(L("WireGuard dosyasında Address eksik", "Address is missing in the WireGuard file"))
 	}
 	if cfg.PublicKey == "" {
-		return nil, fmt.Errorf("WireGuard dosyasında Peer PublicKey eksik")
+		return nil, fmt.Errorf(L("WireGuard dosyasında Peer PublicKey eksik", "Peer PublicKey is missing in the WireGuard file"))
 	}
 	if cfg.EndpointHost == "" || cfg.EndpointPort == 0 {
-		return nil, fmt.Errorf("WireGuard dosyasında Peer Endpoint eksik")
+		return nil, fmt.Errorf(L("WireGuard dosyasında Peer Endpoint eksik", "Peer Endpoint is missing in the WireGuard file"))
 	}
 	if len(cfg.AllowedIPs) == 0 {
 		cfg.AllowedIPs = []string{"0.0.0.0/0", "::/0"}
@@ -169,7 +169,7 @@ func (c *WireGuardConfig) SupportsIPv6() bool {
 
 func SummarizeWireGuardConf(raw string) WireGuardSummary {
 	if strings.TrimSpace(raw) == "" {
-		return WireGuardSummary{Valid: false, Error: "Henüz WireGuard profili yüklenmedi."}
+		return WireGuardSummary{Valid: false, Error: L("Henüz WireGuard profili yüklenmedi.", "No WireGuard profile loaded yet.")}
 	}
 	cfg, err := ParseWireGuardConf(raw)
 	if err != nil {

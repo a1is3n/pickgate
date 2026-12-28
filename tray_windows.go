@@ -225,10 +225,10 @@ func (t *TrayApp) updateIcon() {
 	hwnd := t.hwnd
 	conn := t.connected
 	icon := t.iconOff
-	tip := "PickGate — Bağlı değil"
+	tip := L("PickGate — Bağlı değil", "PickGate — Not connected")
 	if conn {
 		icon = t.iconOn
-		tip = "PickGate — Bağlı"
+		tip = L("PickGate — Bağlı", "PickGate — Connected")
 	}
 	t.mu.Unlock()
 
@@ -255,6 +255,16 @@ func (t *TrayApp) SetConnected(connected bool) {
 	}
 }
 
+// Refresh redraws the tray tooltip, e.g. after a language change.
+func (t *TrayApp) Refresh() {
+	t.mu.Lock()
+	hwnd := t.hwnd
+	t.mu.Unlock()
+	if hwnd != 0 {
+		procPostMessageW.Call(hwnd, wmTrayUpdate, 0, 0)
+	}
+}
+
 func (t *TrayApp) showMenu(hwnd uintptr) {
 	hMenu, _, _ := procCreatePopupMenu.Call()
 	if hMenu == 0 {
@@ -266,13 +276,13 @@ func (t *TrayApp) showMenu(hwnd uintptr) {
 	conn := t.connected
 	t.mu.Unlock()
 
-	showStr, _ := syscall.UTF16PtrFromString("Pencereyi Göster")
-	toggleLabel := "Bağlan"
+	showStr, _ := syscall.UTF16PtrFromString(L("Pencereyi Göster", "Show Window"))
+	toggleLabel := L("Bağlan", "Connect")
 	if conn {
-		toggleLabel = "Bağlantıyı Kes"
+		toggleLabel = L("Bağlantıyı Kes", "Disconnect")
 	}
 	toggleStr, _ := syscall.UTF16PtrFromString(toggleLabel)
-	quitStr, _ := syscall.UTF16PtrFromString("Çıkış")
+	quitStr, _ := syscall.UTF16PtrFromString(L("Çıkış", "Exit"))
 
 	procAppendMenuW.Call(hMenu, mfString, menuIDShow, uintptr(unsafe.Pointer(showStr)))
 	procAppendMenuW.Call(hMenu, mfString, menuIDToggle, uintptr(unsafe.Pointer(toggleStr)))
@@ -379,7 +389,7 @@ func RunTray(onShow, onToggle, onQuit func()) *TrayApp {
 		nid.UFlags = nifMessage | nifIcon | nifTip
 		nid.UCallbackMessage = wmTrayCallback
 		nid.HIcon = t.iconOff
-		setTip(&nid, "PickGate — Bağlı değil")
+		setTip(&nid, L("PickGate — Bağlı değil", "PickGate — Not connected"))
 		procShellNotifyIconW.Call(nimAdd, uintptr(unsafe.Pointer(&nid)))
 
 		close(ready)
