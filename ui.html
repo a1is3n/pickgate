@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PickGate</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #131926;
+    --panel-2: #192233;
+    --border: #253147;
+    --text: #e6edf7;
+    --muted: #8ea0bc;
+    --accent: #0ea5e9;
+    --accent-2: #0284c7;
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(19, 25, 38, 0.85);
+    backdrop-filter: blur(8px);
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.2px;
+  }
+  .brand-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #64748b;
+    box-shadow: 0 0 0 3px rgba(100,116,139,0.2);
+    transition: all 0.2s;
+  }
+  .brand-dot.on {
+    background: var(--green);
+    box-shadow: 0 0 10px var(--green), 0 0 0 3px rgba(16,185,129,0.25);
+  }
+  nav {
+    display: flex;
+    gap: 6px;
+    background: var(--panel-2);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  nav button {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  nav button:hover { color: var(--text); }
+  nav button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  nav button.mode-on::after { content: ' ●'; color: var(--green); }
+  nav button.active.mode-on::after { color: #fff; }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 18px;
+    padding: 18px 22px;
+    max-width: 1180px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h2 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.45;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .col { display: flex; flex-direction: column; gap: 12px; }
+  input[type="text"], select, textarea {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input[type="text"]:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 110px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 12px;
+    user-select: text;
+  }
+  .btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: #fff; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+  .btn-danger {
+    background: var(--red-bg);
+    border-color: rgba(239,68,68,0.4);
+    color: #fca5a5;
+  }
+  .btn-danger:hover { background: var(--red); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 14px;
+  }
+  .preset-btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-btn:hover { border-color: var(--accent); color: var(--text); }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    user-select: text;
+  }
+  .chip button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .chip button:hover { color: var(--red); }
+
+  /* Right Status Card */
+  .status-card {
+    background: linear-gradient(160deg, #0d2b3e 0%, #101929 100%);
+    border: 1px solid #1e425e;
+  }
+  .status-card.connected {
+    background: linear-gradient(160deg, #0a3b34 0%, #101e24 100%);
+    border-color: #156d5b;
+  }
+  .status-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .status-meta {
+    font-size: 12.5px;
+    color: #9dc5dc;
+    margin-bottom: 14px;
+  }
+  .status-card.connected .status-meta { color: #86efac; }
+  .connect-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    background: #ffffff;
+    color: #0b1220;
+    transition: transform 0.08s, opacity 0.15s;
+    margin: 12px 0;
+  }
+  .connect-btn:hover { opacity: 0.93; }
+  .connect-btn:active { transform: scale(0.99); }
+  .connect-btn:disabled { opacity: 0.5; cursor: wait; }
+
+  .alert {
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .alert-err { background: var(--red-bg); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; }
+  .alert-ok { background: var(--green-bg); border: 1px solid rgba(16,185,129,0.35); color: #bbf7d0; }
+  .alert-warn { background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.35); color: #fde68a; }
+
+  .proc-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 7px;
+    max-height: 260px;
+    overflow-y: auto;
+    margin-top: 10px;
+  }
+  .proc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .proc-item.selected {
+    border-color: var(--accent);
+    background: rgba(14, 165, 233, 0.14);
+  }
+  .proc-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    gap: 12px;
+  }
+  .toggle-row label { font-size: 13px; font-weight: 600; cursor: pointer; }
+  .toggle-row small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-top: 2px; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    background: #090d14;
+    padding: 10px 22px;
+  }
+  details summary {
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .log-box {
+    margin-top: 10px;
+    background: #06090f;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 160px;
+    overflow-y: auto;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    color: #9fb3cc;
+    white-space: pre-wrap;
+    user-select: text;
+  }
+  .hidden { display: none !important; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div id="brandDot" class="brand-dot"></div>
+    <span>PickGate</span>
+    <span class="pill" id="adminPill">Kontrol...</span>
+  </div>
+  <nav>
+    <button id="tab-domains" class="active" onclick="switchTab('domains')">Alan Adları</button>
+    <button id="tab-apps" onclick="switchTab('apps')">Uygulamalar</button>
+    <button id="tab-all" onclick="switchTab('all')">Her Şey</button>
+    <button id="tab-settings" onclick="switchTab('settings')">Ayarlar</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Left Workspace -->
+  <div class="col">
+    <div id="globalAlert" class="alert alert-err hidden"></div>
+
+    <!-- DOMAINS TAB -->
+    <section id="panel-domains" class="card">
+      <h2>Alan Adı Bazlı Yönlendirme (Uygulama Fark Etmeksizin)</h2>
+      <p class="sub">
+        Aşağıdaki alan adlarına <strong>hangi tarayıcı veya uygulamadan</strong> gidilirse gidilsin seçili tünel/DPI uygulanır.
+        Diğer tüm siteler ve yerel ağ (RDP, şirket sunucuları vb.) doğrudan internete çıkar.
+      </p>
+
+      <button id="btnModeDomains" class="btn btn-sm" style="margin-bottom:12px;" onclick="setMode('domains')"></button>
+
+      <div class="row">
+        <input type="text" id="domainInput" placeholder="Alan adı ekle (örn. discord.com veya youtube.com)" onkeydown="if(event.key==='Enter') addDomain()" />
+        <button class="btn btn-primary" onclick="addDomain()">Ekle</button>
+      </div>
+
+      <div class="presets" id="presetBar"></div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:12px; color:var(--muted);" id="domainCount">0 alan adı</span>
+        <button class="btn btn-sm" onclick="clearDomains()">Listeyi Temizle</button>
+      </div>
+      <div class="chips" id="domainChips"></div>
+    </section>
+
+    <!-- APPS TAB -->
+    <section id="panel-apps" class="card hidden">
+      <h2>Uygulama Bazlı Yönlendirme</h2>
+      <p class="sub">Yalnızca seçili uygulamaları tünele sokabilir veya seçili uygulamaları hariç tutabilirsiniz. Önce uygulamaları seçin, sonra modu açmak için aşağıdaki iki düğmeden birine basın.</p>
+
+      <div class="row" style="margin-bottom:12px;">
+        <button id="btnAppsInclude" class="btn btn-sm" onclick="setMode('apps_include')">Yalnızca Seçili Uygulamalar</button>
+        <button id="btnAppsExclude" class="btn btn-sm" onclick="setMode('apps_exclude')">Seçililer Hariç Her Şey</button>
+        <button class="btn btn-sm" style="margin-left:auto;" onclick="loadProcesses()">Çalışanları Yenile</button>
+      </div>
+
+      <div class="row" style="margin-bottom:10px;">
+        <input type="text" id="appManualInput" placeholder="Uygulama adı ekle (örn. chrome.exe, Discord.exe)" onkeydown="if(event.key==='Enter') addManualApp()" />
+        <button class="btn btn-primary" onclick="addManualApp()">Ekle</button>
+      </div>
+
+      <div class="chips" id="selectedAppChips" style="margin-bottom:12px;"></div>
+      <div style="font-size:12px; color:var(--muted);">Çalışan uygulamalar (tıklayarak ekle/çıkar):</div>
+      <div class="proc-list" id="procList"></div>
+    </section>
+
+    <!-- ALL TAB -->
+    <section id="panel-all" class="card hidden">
+      <h2>Tüm Trafik Modu</h2>
+      <p class="sub">
+        Bilgisayardan çıkan tüm internet trafiği seçili yöntem (DPI veya WireGuard) üzerinden yönlendirilir.
+        Ayarlar sekmesindeki <strong>Yerel ağ / RDP hariç tut</strong> açıksa iç ağ bağlantılarınıza dokunulmaz.
+      </p>
+      <button id="btnModeAll" class="btn btn-sm" style="margin-bottom:12px;" onclick="setMode('all')"></button>
+      <div class="alert alert-ok" style="margin-bottom:0;">
+        Bu modda herhangi bir alan adı veya uygulama seçmenize gerek yoktur. <strong>Bu modu kullan</strong>'a, ardından sağdan <strong>Bağlan</strong>'a basmanız yeterlidir.
+      </div>
+    </section>
+
+    <!-- SETTINGS TAB -->
+    <section id="panel-settings" class="card hidden">
+      <h2>Gelişmiş Ayarlar</h2>
+      <p class="sub">Değişiklikler otomatik kaydedilir; tünel bağlıysa yeni ayarlarla yeniden başlatılır.</p>
+
+      <div class="col">
+        <div>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">DPI Aşma Yöntemi</label>
+          <select id="dpiMethodSelect" onchange="saveFromSettings()">
+            <option value="tls_record_fragment">TLS Kayıt Bölme (tls_record_fragment — önerilen)</option>
+            <option value="tls_fragment">TLS Parçalama (tls_fragment + 500ms yedek)</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">Şifreli DNS (DoH) Sunucusu</label>
+          <select id="dohSelect" onchange="saveFromSettings()"></select>
+        </div>
+
+        <div>
+          <label style="font-size:12.5px; color:var(--muted); display:block; margin-bottom:5px;">Bağlantı Test Adresi</label>
+          <div class="row">
+            <input type="text" id="testUrlInput" placeholder="https://discord.com/" />
+            <button class="btn" onclick="saveFromSettings()">Kaydet</button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <label for="lanBypassCheck">Yerel Ağ ve RDP Trafiğini Hariç Tut</label>
+            <small>10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 adreslerini doğrudan çıkarır (RDP/ERP kopmaz).</small>
+          </div>
+          <input type="checkbox" id="lanBypassCheck" style="width:18px; height:18px; cursor:pointer;" onchange="saveFromSettings()" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Control Sidebar -->
+  <div class="col">
+    <section id="statusCard" class="card status-card">
+      <div class="status-title" id="statusText">Bağlı değil</div>
+      <div class="status-meta" id="statusMeta">Hazır</div>
+
+      <label style="font-size:11.5px; color:#9dc5dc; display:block; margin-bottom:5px;">Bağlantı Yöntemi</label>
+      <select id="connModeSelect" onchange="onConnModeChange()">
+        <option value="dpi">DPI Aşma (Sunucusuz)</option>
+        <option value="wireguard">WireGuard (.conf)</option>
+      </select>
+
+      <button id="connectBtn" class="connect-btn" onclick="toggleConnect()">Bağlan</button>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-sm" style="flex:1;" onclick="runTest()">Bağlantıyı Test Et</button>
+      </div>
+      <div id="testResult" style="font-size:12px; margin-top:8px; color:var(--muted);"></div>
+    </section>
+
+    <!-- WireGuard Box -->
+    <section id="wgCard" class="card hidden">
+      <h2>WireGuard Profili</h2>
+      <p class="sub" id="wgSummaryText">Henüz WireGuard .conf yüklenmedi.</p>
+      <div class="row" style="margin-bottom:10px;">
+        <input type="file" id="wgFileInput" accept=".conf,.txt" class="hidden" onchange="onWgFile(event)" />
+        <button class="btn btn-sm" onclick="document.getElementById('wgFileInput').click()">.conf Dosyası Seç</button>
+        <button class="btn btn-sm" onclick="toggleWgEditor()">Yapıştır / Düzenle</button>
+      </div>
+      <div id="wgEditorBox" class="hidden col">
+        <textarea id="wgTextarea" placeholder="[Interface]&#10;PrivateKey = ...&#10;Address = ...&#10;&#10;[Peer]&#10;PublicKey = ...&#10;Endpoint = ...:51820"></textarea>
+        <div class="row">
+          <button class="btn btn-primary btn-sm" onclick="saveWgConf()">Profili Kaydet</button>
+          <button class="btn btn-sm" onclick="toggleWgEditor()">İptal</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Mode Summary -->
+    <section class="card">
+      <h2>Aktif Özet</h2>
+      <div style="font-size:12.5px; color:var(--muted); line-height:1.6;" id="summaryBox"></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <details>
+    <summary>
+      <span>▶ Günlük (sing-box)</span>
+      <span id="logCount" class="pill">0 satır</span>
+    </summary>
+    <div class="log-box" id="logBox">Henüz günlük kaydı yok.</div>
+  </details>
+</footer>
+
+<script>
+let state = null;
+let activeTab = 'domains';
+let runningProcs = [];
+let busy = false;
+
+// Oturum anahtarı adresin # kısmında gelir; sunucuya yalnız başlıkta gönderilir.
+const apiToken = location.hash.slice(1);
+
+async function api(path, method = 'GET', body = null) {
+  const opts = { method, headers: { 'X-PickGate-Token': apiToken } };
+  if (body !== null) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  return await res.json();
+}
+
+// Metni HTML olarak yorumlamadan ekler.
+function el(tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
+function fillChip(c, text) {
+  const b = el('button', '×');
+  b.title = 'Kaldır';
+  c.append(el('span', text), b);
+}
+
+function fmtUptime(sec) {
+  if (sec < 60) return `${sec} saniyedir`;
+  const m = Math.floor(sec / 60);
+  if (m < 60) return `${m} dakikadır`;
+  const h = Math.floor(m / 60);
+  return `${h} sa ${m % 60} dk`;
+}
+
+function showAlert(msg) {
+  const el = document.getElementById('globalAlert');
+  if (!msg) { el.classList.add('hidden'); return; }
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  ['domains', 'apps', 'all', 'settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+  });
+
+  if (tab === 'apps') loadProcesses();
+  render();
+}
+
+// Mod yalnız bu düğmelerle değişir; sekme değiştirmek tünele dokunmaz.
+function setMode(m) {
+  const s = state.settings;
+  if (m === 'domains' && !(s.domains || []).length) { showAlert('Önce en az bir alan adı ekleyin.'); return; }
+  if (m === 'apps_include' && !(s.apps || []).length) { showAlert('Önce en az bir uygulama seçin.'); return; }
+  s.route_mode = m;
+  persistSettings();
+}
+
+async function persistSettings() {
+  const res = await api('/api/settings', 'POST', state.settings);
+  if (res.error) showAlert(res.error);
+  else showAlert('');
+  await refreshState();
+}
+
+function render() {
+  if (!state) return;
+  const s = state.settings;
+
+  // Header & status
+  document.getElementById('brandDot').classList.toggle('on', state.connected);
+  const adminPill = document.getElementById('adminPill');
+  adminPill.textContent = state.is_admin ? 'Yönetici' : 'Standart Kullanıcı';
+
+  const card = document.getElementById('statusCard');
+  card.classList.toggle('connected', state.connected);
+  document.getElementById('statusText').textContent = state.connected ? 'Bağlı' : 'Bağlı değil';
+  document.getElementById('statusMeta').textContent = state.connected
+    ? fmtUptime(state.uptime_sec)
+    : (state.singbox_found ? 'Bağlanmaya hazır' : 'sing-box.exe eksik!');
+  document.getElementById('connectBtn').textContent = state.connected ? 'Bağlantıyı Kes' : 'Bağlan';
+  document.getElementById('connectBtn').disabled = busy;
+
+  document.getElementById('connModeSelect').value = s.conn_mode;
+  document.getElementById('wgCard').classList.toggle('hidden', s.conn_mode !== 'wireguard');
+
+  if (state.last_error) showAlert(state.last_error);
+
+  // Presets
+  const pBar = document.getElementById('presetBar');
+  pBar.innerHTML = '';
+  (state.presets || []).forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'preset-btn';
+    b.textContent = '+ ' + p.name;
+    b.onclick = () => {
+      s.domains = Array.from(new Set([...(s.domains || []), ...p.domains]));
+      persistSettings();
+    };
+    pBar.appendChild(b);
+  });
+
+  // Domain chips
+  const chips = document.getElementById('domainChips');
+  chips.innerHTML = '';
+  const doms = s.domains || [];
+  document.getElementById('domainCount').textContent = `${doms.length} alan adı tanımlı`;
+  doms.forEach(d => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    fillChip(c, d);
+    c.querySelector('button').onclick = () => {
+      s.domains = s.domains.filter(x => x !== d);
+      persistSettings();
+    };
+    chips.appendChild(c);
+  });
+
+  // Etkin mod: sekmede yeşil nokta, panelde düğme
+  document.getElementById('tab-domains').classList.toggle('mode-on', s.route_mode === 'domains');
+  document.getElementById('tab-apps').classList.toggle('mode-on', s.route_mode.startsWith('apps_'));
+  document.getElementById('tab-all').classList.toggle('mode-on', s.route_mode === 'all');
+  [['btnModeDomains', 'domains'], ['btnModeAll', 'all']].forEach(([id, m]) => {
+    const b = document.getElementById(id);
+    const on = s.route_mode === m;
+    b.textContent = on ? '✓ Bu mod kullanımda' : 'Bu modu kullan';
+    b.disabled = on;
+    b.classList.toggle('btn-primary', !on);
+  });
+
+  // Apps mode buttons & chips
+  document.getElementById('btnAppsInclude').classList.toggle('btn-primary', s.route_mode === 'apps_include');
+  document.getElementById('btnAppsExclude').classList.toggle('btn-primary', s.route_mode === 'apps_exclude');
+  const appChips = document.getElementById('selectedAppChips');
+  appChips.innerHTML = '';
+  (s.apps || []).forEach(a => {
+    const c = document.createElement('div');
+    c.className = 'chip';
+    fillChip(c, a);
+    c.querySelector('button').onclick = () => {
+      s.apps = s.apps.filter(x => x.toLowerCase() !== a.toLowerCase());
+      persistSettings();
+    };
+    appChips.appendChild(c);
+  });
+  renderProcesses();
+
+  // Settings
+  document.getElementById('dpiMethodSelect').value = s.dpi_method;
+  const dohSel = document.getElementById('dohSelect');
+  if (dohSel.options.length === 0) {
+    (state.doh_providers || []).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      dohSel.appendChild(opt);
+    });
+  }
+  dohSel.value = s.doh_server;
+  if (document.activeElement !== document.getElementById('testUrlInput')) {
+    document.getElementById('testUrlInput').value = s.test_url || 'https://discord.com/';
+  }
+  document.getElementById('lanBypassCheck').checked = !!s.bypass_private_lan;
+
+  // WireGuard summary
+  const wgEl = document.getElementById('wgSummaryText');
+  if (state.wg_summary && state.wg_summary.valid) {
+    wgEl.replaceChildren(el('strong', 'Hazır:'), ' ' + state.wg_summary.endpoint, document.createElement('br'),
+      'Adres: ' + (state.wg_summary.address || []).join(', '));
+  } else {
+    wgEl.textContent = (state.wg_summary && state.wg_summary.error) || 'Henüz WireGuard .conf yüklenmedi.';
+  }
+
+  // Summary box
+  const modeLabels = {
+    domains: `Alan adı bazlı (${doms.length} alan adı)`,
+    apps_include: `Yalnızca seçili uygulamalar (${(s.apps || []).length})`,
+    apps_exclude: `Seçililer hariç her şey (${(s.apps || []).length} hariç)`,
+    all: 'Tüm trafik'
+  };
+  const connLabel = s.conn_mode === 'wireguard' ? 'WireGuard VPN' : `DPI (${s.dpi_method === 'tls_fragment' ? 'TLS parçalama' : 'TLS kayıt bölme'})`;
+  document.getElementById('summaryBox').replaceChildren(...[
+    ['Mod:', modeLabels[s.route_mode] || s.route_mode],
+    ['Yöntem:', connLabel],
+    ['DNS:', `${s.doh_server.toUpperCase()} (DoH)`],
+    ['Yerel Ağ/RDP:', s.bypass_private_lan ? 'Doğrudan (korumalı)' : 'Tünel içinde']
+  ].map(([label, value]) => {
+    const row = document.createElement('div');
+    row.append(el('strong', label), ' ' + value);
+    return row;
+  }));
+
+  // Logs
+  const logs = state.logs || [];
+  document.getElementById('logCount').textContent = `${logs.length} satır`;
+  const logBox = document.getElementById('logBox');
+  logBox.textContent = logs.length ? logs.join('\n') : 'Henüz günlük kaydı yok.';
+}
+
+function addDomain() {
+  const inp = document.getElementById('domainInput');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const parts = raw.split(/[\s,;]+/).filter(Boolean);
+  state.settings.domains = [...(state.settings.domains || []), ...parts];
+  inp.value = '';
+  persistSettings();
+}
+
+function clearDomains() {
+  state.settings.domains = [];
+  persistSettings();
+}
+
+function addManualApp() {
+  const inp = document.getElementById('appManualInput');
+  const val = inp.value.trim();
+  if (!val) return;
+  state.settings.apps = [...(state.settings.apps || []), val];
+  inp.value = '';
+  persistSettings();
+}
+
+async function loadProcesses() {
+  const res = await api('/api/processes');
+  runningProcs = res.processes || [];
+  renderProcesses();
+}
+
+function renderProcesses() {
+  const box = document.getElementById('procList');
+  if (!box) return;
+  const selectedSet = new Set((state?.settings?.apps || []).map(x => x.toLowerCase()));
+  box.innerHTML = '';
+  runningProcs.forEach(p => {
+    const isSel = selectedSet.has(p.toLowerCase());
+    const div = document.createElement('div');
+    div.className = 'proc-item' + (isSel ? ' selected' : '');
+    div.append(el('span', (isSel ? '✓ ' : '') + p));
+    div.onclick = () => {
+      if (isSel) {
+        state.settings.apps = state.settings.apps.filter(x => x.toLowerCase() !== p.toLowerCase());
+      } else {
+        state.settings.apps = [...(state.settings.apps || []), p];
+      }
+      persistSettings();
+    };
+    box.appendChild(div);
+  });
+}
+
+function onConnModeChange() {
+  state.settings.conn_mode = document.getElementById('connModeSelect').value;
+  persistSettings();
+}
+
+function saveFromSettings() {
+  state.settings.dpi_method = document.getElementById('dpiMethodSelect').value;
+  state.settings.doh_server = document.getElementById('dohSelect').value;
+  state.settings.test_url = document.getElementById('testUrlInput').value.trim() || 'https://discord.com/';
+  state.settings.bypass_private_lan = document.getElementById('lanBypassCheck').checked;
+  persistSettings();
+}
+
+function toggleWgEditor() {
+  const box = document.getElementById('wgEditorBox');
+  box.classList.toggle('hidden');
+  if (!box.classList.contains('hidden')) {
+    document.getElementById('wgTextarea').value = state.settings.wireguard_conf || '';
+  }
+}
+
+function onWgFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    state.settings.wireguard_conf = String(reader.result || '');
+    state.settings.wireguard_name = file.name;
+    persistSettings();
+  };
+  reader.readAsText(file);
+}
+
+function saveWgConf() {
+  state.settings.wireguard_conf = document.getElementById('wgTextarea').value;
+  document.getElementById('wgEditorBox').classList.add('hidden');
+  persistSettings();
+}
+
+async function toggleConnect() {
+  if (busy) return;
+  busy = true;
+  render();
+  try {
+    const endpoint = state.connected ? '/api/disconnect' : '/api/connect';
+    const res = await api(endpoint, 'POST');
+    if (res.error) showAlert(res.error);
+    else showAlert('');
+  } finally {
+    busy = false;
+    await refreshState();
+  }
+}
+
+async function runTest() {
+  const out = document.getElementById('testResult');
+  out.textContent = 'Test ediliyor...';
+  const res = await api('/api/test', 'POST', { url: state.settings.test_url });
+  if (res.ok) {
+    out.style.color = '#86efac';
+    out.textContent = `✓ Erişilebilir (HTTP ${res.status}, ${res.ms} ms)`;
+  } else {
+    out.style.color = '#fca5a5';
+    out.textContent = `✗ Erişilemedi (${res.ms || 0} ms): ${res.error || 'Hata'}`;
+  }
+}
+
+async function refreshState() {
+  try {
+    const next = await api('/api/state');
+    if (next.error) { showAlert(next.error); return; }
+    state = next;
+    // Sync initial tab on first load
+    if (!window._tabInit) {
+      window._tabInit = true;
+      const rm = state.settings.route_mode;
+      if (rm === 'apps_include' || rm === 'apps_exclude') switchTab('apps');
+      else if (rm === 'all') switchTab('all');
+      else switchTab('domains');
+    }
+    render();
+  } catch (e) {}
+}
+
+// Program tepsiden kapatılınca pencere de kapansın. Tarayıcı kapatmaya izin vermezse bilgi göster.
+async function watchApp() {
+  for (;;) {
+    try { await api('/api/alive'); } catch (e) {}
+    try {
+      await api('/api/state');
+      await new Promise(r => setTimeout(r, 1000));
+    } catch (e) {
+      clearInterval(refreshTimer);
+      window.close();
+      const msg = el('p', 'PickGate kapatıldı. Bu pencereyi kapatabilirsiniz.');
+      msg.style.cssText = 'margin:auto; color:var(--muted);';
+      document.body.replaceChildren(msg);
+      return;
+    }
+  }
+}
+
+refreshState();
+const refreshTimer = setInterval(refreshState, 2000);
+watchApp();
+</script>
+</body>
+</html>
